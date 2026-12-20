@@ -1,0 +1,55 @@
+Collect data with a contract|Define one row, a unique key, types, units, valid ranges, ownership and retention before collecting examples. These rules form a data contract. Record source and collection time so that you can reconstruct what was available at prediction time.~For a temperature sensor a change from Celsius to Fahrenheit may still fit a numerical column. Check both unit metadata and plausibility. Quarantine suspicious rows for inspection rather than silently deleting them.|Add a record with no temperature. Handle the missing field without crashing.|Which change can pass a simple numeric type test?|Switching temperature units|Replacing a number with a sentence|Removing the entire column|A type does not carry physical meaning. Validate the unit explicitly.
+readings = [(1, 21, "C"), (2, 72, "F")]
+for key, value, unit in readings:
+    ok = unit == "C" and -50 <= value <= 55
+    print(key, "keep" if ok else "inspect")
+
+CSV, tables & pandas|A CSV file stores text in rows separated by line breaks. Quoted fields may contain commas, so use a parser. In pandas, a DataFrame is a labeled table, and read_csv loads one. Check types, missing counts and a few sample rows before calculating anything.~This lab uses Python’s built-in CSV reader so the parsing is visible. Convert strings explicitly. Keep identifiers as strings when leading zeros matter. In pandas the equivalent is read_csv with a dtype mapping for id.|Add an ID of 003 and a price of 4.25. Print the total.|Why keep 001 as text?|Conversion to an integer would discard leading zeros|Strings always take less space|CSV cannot store digits|IDs identify records. Arithmetic can destroy their formatting and meaning.
+import csv
+lines = ["id,price", "001,2.50", "002,3"]
+rows = list(csv.DictReader(lines))
+print(rows[0]["id"], sum(float(r["price"]) for r in rows))
+
+SQL filters and aggregation|SQL asks for a result from tables. SELECT chooses columns, FROM names a table, WHERE filters rows, GROUP BY forms groups and HAVING filters those groups after aggregation. COUNT(*) counts rows while COUNT(column) skips nulls.~Read this query as “keep positive sales, then sum sales per shop”. The Python loop below implements the same operations. In pandas, filter positive rows and call groupby("shop").amount.sum().|Add a negative amount and compare totals with and without the filter.|Which clause filters groups by total sales?|HAVING|WHERE|FROM|WHERE runs before totals exist. HAVING SUM(amount) > 5 filters aggregated results.
+# SELECT shop, SUM(amount) FROM sales
+# WHERE amount > 0 GROUP BY shop
+totals = {}
+for shop, amount in [("A", 4), ("B", 5), ("A", 3)]:
+    if amount > 0:
+        totals[shop] = totals.get(shop, 0) + amount
+print(totals)
+
+Joins and time windows|A join matches rows by key. An inner join keeps matches only. A left join retains unmatched left rows too. A one-to-many match multiplies rows, potentially giving frequent users extra weight. Check uniqueness before and row counts after a join.~For predictions at a particular instant, join only facts recorded before that instant. A SQL window such as SUM(amount) OVER (PARTITION BY user_id ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) totals up to three rows per user.|Change cutoff to 5. Which new row becomes visible?|Why can a left join increase the number of rows?|Multiple right rows match one left key|A left join drops all missing rows|Keys are always unique|One left row appears once per match. Aggregate or deduplicate the right table at the intended grain.
+events = [("a",1,8), ("a",4,20), ("b",2,6)]
+cutoff = 3
+for user in ["a","b","c"]:
+    past = [v for u,t,v in events if u==user and t<cutoff]
+    print(user, sum(past) if past else None)
+
+Missing data and duplicates|Missingness can carry information. An unrecorded purchase might mean no purchase or a broken sensor. Decide which before filling values. Imputation substitutes a plausible value, often a training median, and a flag can preserve that the original was missing.~Fit fill values only on training data. Deduplicate by the identity of an event before splitting so near copies cannot appear on both sides. Keep legitimate repeat purchases with different event IDs.|Include a true zero and check that it survives. Why is a truthiness check unsafe?|Where should a validation fill value come from?|Training data|The full dataset|Only the future test set|Validation should imitate a new request using information already available during training.
+from statistics import median
+train = [2, None, 4, 9]
+fill = median(x for x in train if x is not None)
+for x in [None, 0, 20]:
+    print(fill if x is None else x, "missing", x is None)
+
+Explore and visualize|Begin with counts and ranges. A histogram groups numeric values into intervals. A scatter plot places two measurements on separate axes. A box plot shows the middle half and flags unusual values. Split views by relevant groups before trusting an overall pattern.~Here each star is one wait time in a ten-minute bin. A second peak might mean two queues. Check data collection and sample sizes before proposing a cause. Correlation alone cannot establish causation.|Try a bin width of 5 and of 30. Which hides the two groups?|Which chart directly shows two continuous measurements per case?|Scatter plot|A count of records|A single average|A point can encode both distance and wait time for one trip, revealing patterns hidden by totals.
+from collections import Counter
+width = 10
+bins = Counter(t//width for t in [1,3,5,7,22,24,27,29])
+for i in range(max(bins)+1):
+    print(i*width, "*"*bins[i])
+
+Feature engineering|Standardization subtracts a training mean and divides by a training standard deviation. It prevents a large numerical scale from dominating a distance calculation. One-hot encoding turns categories into indicator columns without inventing an order.~Keep the learned means, scales and vocabulary with the trained model. An unseen category needs an explicit policy. This example uses an extra unknown flag. A constant numeric column needs special handling to avoid division by zero.|Try a known color and a very high price. Which features change?|Why can red = 1, blue = 2, green = 3 mislead a model?|It implies an artificial order and distance|It creates too many rows|It removes every color|A numeric model may assume green is closer to blue than red. Indicators avoid imposing that relation.
+colors = ["red", "blue"]
+price, color = 14, "gold"
+features = [(price - 10) / 2]
+features += [int(color == c) for c in colors]
+features.append(int(color not in colors))
+print(features)
+
+Pipelines that can be rerun|A pipeline turns source records into validated features in a predictable sequence. Keep raw snapshots immutable. Track transformation versions and downstream outputs as lineage. A repeated run with the same input should leave the same result, a property called idempotence.~Batch jobs process many records periodically. Streams process events continuously and need policies for duplicates and late arrivals. Keying writes by event ID avoids double counting a retry. Define separately what to do with corrections.|Send an existing event again with a corrected value and inspect the total.|What makes retries safe in this example?|Each event ID has a single stored value|Every retry appends a row|Events arrive in perfect order|Upserting by ID replaces the same record. Conflicting revisions still need version ordering.
+store = {}
+for key, value in [(1,4), (2,7), (1,4)]:
+    store[key] = value
+print("Events", len(store), "Total", sum(store.values()))

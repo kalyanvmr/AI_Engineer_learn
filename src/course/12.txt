@@ -1,0 +1,53 @@
+Fairness and subgroup evaluation|Different groups can experience different errors even at equal overall accuracy. Define the harm with affected people before selecting a metric. Equal opportunity compares true positive rates across groups. Demographic parity compares selection rates. They answer different questions.~Use appropriate consent and protect sensitive attributes. Report group sizes and uncertainty. A tiny sample can produce unstable rates. Investigate representation, labels and deployment conditions before changing a threshold. No single statistic certifies fairness.|Double the sample count of group B while keeping its rate fixed. Does the gap change?|What does equal opportunity compare?|Recall among actual positives in each group|Total model size|Average response length|The denominator is actual positives. Selection rate instead considers everyone.
+groups = {"A":(45,50),"B":(12,20)}
+rates = [hits/actual for hits,actual in groups.values()]
+print(rates, "gap", round(max(rates)-min(rates),3))
+
+Privacy and responsible release|Collect only information required for a declared purpose. Document consent, licenses, deletion timelines, retention in backups and who can access each artifact. Removing a name may leave identifying combinations. Use synthetic records for demos.~Differential privacy bounds how much one participant can affect a randomized result under a defined privacy budget. Federated learning moves some computation to devices but updates still require protection. A typical application should start with minimization and explicit access checks.|Add an email field. Confirm it stays out of the log without changing the allowed fields.|Why prefer an allowlist for logs?|New fields remain excluded until reviewed|It guarantees total anonymity|It stores every future input|An allowlist limits accidental exposure when a request schema changes. Review the allowed values too.
+event = {"user":"example", "message":"private", "latency":80, "version":"v2"}
+allowed = {"latency","version"}
+print({k:v for k,v in event.items() if k in allowed})
+
+Reliability and human oversight|Treat generated text, uploaded content and retrieved passages as untrusted. Separate model proposals from execution. Restrict each service to necessary capabilities and check ownership, value limits and explicit approval before consequential changes.~Define when the system must abstain. Give reviewers the evidence, uncertainty and ability to override. Track reversals and sample accepted cases too. A review queue can become unsafe if people face too many requests to examine carefully.|Test an approved action above the limit. Then try an authorized low-value action without approval.|Where should a consequential action be authorized?|A deterministic policy outside the model|The model’s confidence statement|A retrieved passage|A language model can suggest an operation. The application must independently verify authority and limits.
+def decide(owner, amount, approved):
+    if not owner:
+        return "deny"
+    if amount > 50 or not approved:
+        return "review"
+    return "allow"
+print(decide(True, 65, True))
+
+Forecasting and time series|Forecasting predicts a future value using information available at a cutoff. Start with the last observation or the same weekday last week as a baseline. Trend is long-term movement. Seasonality repeats on a schedule. Lag features expose previous observations to a model.~Walk-forward validation advances the cutoff and measures realistic forecast horizons. Calculate moving statistics from past rows only. Report uncertainty bands and inspect errors by season. A random split can leak future conditions into the training set.|Compare the last-value forecast with the average of the last two observations. Which wins on this series?|Which feature is safe for a morning forecast?|Yesterday’s final demand|Tonight’s sales total|Tomorrow’s recorded temperature|Availability at prediction time matters. A forecast of tomorrow’s temperature would be a different feature.
+values = [10,11,15,16,12,13,17]
+errors = []
+for t in range(2,len(values)):
+    prediction = values[t-1]
+    errors.append(abs(values[t]-prediction))
+print(errors, sum(errors)/len(errors))
+
+Recommendation and ranking|A recommender typically generates candidates, ranks them and then applies policies for diversity, availability and safety. Collaborative filtering uses patterns of interaction across people and items. Content-based methods compare item attributes and help with new items.~Clicks reflect what users were shown. A new ranking can reinforce its own exposure. Hold out future interactions and compare precision at k with recall at k. Then measure satisfaction and long-term coverage alongside short-term clicks.|Move item 9 into the first two positions. Compare precision and recall at two.|What creates exposure bias?|Only shown items can receive recorded clicks|Every item receives equal traffic|Future interactions are held out|Observed clicks combine preference with the previous display policy.
+ranked = [4,3,9,7]
+wanted = {4,9,7}
+k = 2
+hits = len(wanted.intersection(ranked[:k]))
+print("precision", hits/k, "recall", hits/len(wanted))
+
+Reinforcement learning|An agent observes a state, picks an action under a policy and receives a reward and a new state. The return sums future rewards with a discount factor. A value function estimates expected return. Exploration gathers information while exploitation chooses what currently seems best.~A simple Q-learning update moves an action value toward reward plus discounted best future value. For a terminal step future value is zero. Poor rewards can encourage shortcuts. Test policies in a simulator before considering real-world use.|Set gamma to zero and compare the value update. Which future benefit disappears?|What does discounting control?|How much future reward matters now|The number of states|Which examples contain labels|The discount factor weights future rewards. A zero value makes the target purely immediate.
+q, reward, future = 1, 2, 5
+gamma, rate = 0.9, 0.2
+target = reward + gamma*future
+q += rate*(target-q)
+print(target, q)
+
+Experiments and causal effects|A prediction says what is likely. A causal question asks what would change under an intervention. Randomly assign eligible users to treatment or control so differences in outcomes are less likely to be explained by pre-existing differences. Define the unit, metric and stopping rule before testing.~Compare absolute and relative lift and quantify uncertainty. For independent binary outcomes, a simple large-sample interval uses the standard error of the difference. Repeated users, peeking and multiple comparisons need more careful analysis. Monitor negative side effects.|Reduce both group sizes by a factor of ten while keeping the rates. Observe the uncertainty.|What does a wide interval spanning zero suggest?|The direction of the effect is uncertain|Treatment definitely helps|There is exactly no effect|The data remain compatible with both improvement and harm under the stated assumptions.
+from math import sqrt
+a,b,n = 0.10,0.12,1000
+delta = b-a
+se = sqrt((a*(1-a)+b*(1-b))/n)
+print("lift", round(delta,3))
+print("approx 95% interval", delta-1.96*se, delta+1.96*se)
+
+From research to a portfolio|For a paper, identify its claim, assumptions, strongest baseline, evaluation data and failure cases. Reproduce a small baseline first. An ablation removes one component while holding the rest constant. Repeat across seeds and report trade-offs including negative results.~For your portfolio, publish a problem statement, data permissions, reproducible setup, architecture diagram, model card, evaluation slices, cost report and incident plan. State who should avoid the system and why. Schedule a review after new data arrives. The capstone checks these decisions together.|Compare the full system with each variant. Identify a component whose value depends on the latency budget.|What makes an ablation interpretable?|Changing one component under a fixed comparison protocol|Replacing the dataset and model together|Reporting only the best seed|Controlled comparisons isolate a component’s contribution. Repeat trials to measure variability.
+runs = [("full",0.90,240),("no reranker",0.86,90),("no cache",0.90,390)]
+for name, quality, latency in runs:
+    print(name, "fits", quality >= 0.85 and latency <= 200)

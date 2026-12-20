@@ -1,0 +1,226 @@
+[
+  {
+    "chapter": 1,
+    "title": "AI for Beginners",
+    "repo": "microsoft/AI-For-Beginners",
+    "why": "Compare symbolic reasoning, learning from examples and neural methods.",
+    "revision": "46ee499a1a394a39e0dede586361d477fa982d25",
+    "updated": "2026-12-18"
+  },
+  {
+    "chapter": 1,
+    "title": "ML for Beginners",
+    "repo": "microsoft/ML-For-Beginners",
+    "why": "See worked classification and regression projects with real datasets.",
+    "revision": "8bc5d13acf7062099b8fdc9330bbe41253fdf132",
+    "updated": "2026-12-18"
+  },
+  {
+    "chapter": 2,
+    "title": "Python tutorial",
+    "repo": "python/cpython",
+    "why": "Browse Doc/tutorial to extend your Python vocabulary with examples.",
+    "revision": "f9c9b79e0aacd850a0b1e1d9e4ca3e9d755a36ab",
+    "updated": "2026-12-20"
+  },
+  {
+    "chapter": 2,
+    "title": "NumPy",
+    "repo": "numpy/numpy",
+    "why": "Explore arrays, shapes and operations that replace nested loops.",
+    "revision": "13e23cf43bda16af861c446a797441eebd73bb37",
+    "updated": "2026-12-20"
+  },
+  {
+    "chapter": 3,
+    "title": "Mathematics for Machine Learning",
+    "repo": "mml-book/mml-book.github.io",
+    "why": "Go deeper into linear algebra, probability and derivatives with the authors’ exercises.",
+    "revision": "01fe947328b2ffcf9a7b7b1f2be65a3c355d22cd",
+    "updated": "2025-03-13"
+  },
+  {
+    "chapter": 3,
+    "title": "Dive into Deep Learning",
+    "repo": "d2l-ai/d2l-en",
+    "why": "Connect calculus to automatic differentiation and optimization.",
+    "revision": "23d7a5aecceee57d1292c56e90cce307f183bb0a",
+    "updated": "2024-03-16"
+  },
+  {
+    "chapter": 4,
+    "title": "pandas",
+    "repo": "pandas-dev/pandas",
+    "why": "Compare tabular joins, aggregation and missing-value policies.",
+    "revision": "4df45fc08a4dc25364f0c97fdf080666e8060836",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 4,
+    "title": "DuckDB",
+    "repo": "duckdb/duckdb",
+    "why": "Explore analytical SQL directly on local data files.",
+    "revision": "7a68f047540d2ffe0d48695daedbecb4da108a69",
+    "updated": "2026-12-18"
+  },
+  {
+    "chapter": 5,
+    "title": "scikit-learn",
+    "repo": "scikit-learn/scikit-learn",
+    "why": "See the model selection examples and pipeline conventions.",
+    "revision": "f1a7d9c526c9aef06718ec2269e55a8e10ea5c95",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 5,
+    "title": "The scikit-learn MOOC",
+    "repo": "INRIA/scikit-learn-mooc",
+    "why": "Explore cross-validation, baselines and preprocessing in complete notebooks.",
+    "revision": "3335e1195dc0f3782d4e084ae3de2fd4b627f716",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 6,
+    "title": "PyTorch Tutorials",
+    "repo": "pytorch/tutorials",
+    "why": "Follow the basics sequence from tensors to saving a trained network.",
+    "revision": "1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23",
+    "updated": "2026-12-17"
+  },
+  {
+    "chapter": 6,
+    "title": "micrograd",
+    "repo": "karpathy/micrograd",
+    "why": "Trace a small reverse-mode differentiation engine line by line.",
+    "revision": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+    "updated": "2026-08-03"
+  },
+  {
+    "chapter": 7,
+    "title": "Torchvision",
+    "repo": "pytorch/vision",
+    "why": "Compare pretrained image models and their required preprocessing.",
+    "revision": "4174d08e42fb04453a373a1208bb086913347adf",
+    "updated": "2026-11-20"
+  },
+  {
+    "chapter": 7,
+    "title": "Audio Course",
+    "repo": "huggingface/audio-transformers-course",
+    "why": "Trace audio features through speech recognition and classification.",
+    "revision": "56b6e8334aef7e0efa0137574f068c968f3f6e1c",
+    "updated": "2026-10-06"
+  },
+  {
+    "chapter": 8,
+    "title": "Hugging Face LLM Course",
+    "repo": "huggingface/course",
+    "why": "Explore tokenizers, transformers and training in the English chapters.",
+    "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+    "updated": "2026-10-06"
+  },
+  {
+    "chapter": 8,
+    "title": "Transformers",
+    "repo": "huggingface/transformers",
+    "why": "Browse model cards and inference interfaces for different modalities.",
+    "revision": "cf82933a315976907510084fbd937499f5341c7a",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 9,
+    "title": "PEFT",
+    "repo": "huggingface/peft",
+    "why": "Compare parameter-efficient adaptation methods and examples.",
+    "revision": "30d89ba9b2925fa0c4aa45b3afa0c66651141c9d",
+    "updated": "2026-12-18"
+  },
+  {
+    "chapter": 9,
+    "title": "Diffusers",
+    "repo": "huggingface/diffusers",
+    "why": "Trace generative pipelines and the role of noise schedulers.",
+    "revision": "0a0bdb377aa7716a1f5033faaa370c088f6903a8",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 9,
+    "title": "OpenAI Cookbook",
+    "repo": "openai/openai-cookbook",
+    "why": "Study examples of schema-constrained generation and evaluations. Some examples use paid APIs.",
+    "revision": "e072c7cf5ba84d0a63ca509ecb797e194715c4e9",
+    "updated": "2026-12-17"
+  },
+  {
+    "chapter": 10,
+    "title": "Agents Course",
+    "repo": "huggingface/agents-course",
+    "why": "Examine tools, control flow and agent evaluation.",
+    "revision": "cab39fb8dc2e9ea60fa356040c7e8f6e5bbd196a",
+    "updated": "2026-11-27"
+  },
+  {
+    "chapter": 10,
+    "title": "Sentence Transformers",
+    "repo": "huggingface/sentence-transformers",
+    "why": "Compare dense retrieval, semantic search and cross-encoder reranking.",
+    "revision": "4144e499e9225d5b81a8c9033ce7301bba554f95",
+    "updated": "2026-12-18"
+  },
+  {
+    "chapter": 10,
+    "title": "Model Context Protocol",
+    "repo": "modelcontextprotocol/modelcontextprotocol",
+    "why": "Consult the official schemas for clients, servers and tool discovery.",
+    "revision": "4f01812225e7f3862d9ebf19de6b8e173e253102",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 11,
+    "title": "FastAPI",
+    "repo": "fastapi/fastapi",
+    "why": "Inspect typed HTTP requests and interactive API documentation.",
+    "revision": "48f3584d8bf2326e26b5ccd4fc26156a49e6937b",
+    "updated": "2026-12-19"
+  },
+  {
+    "chapter": 11,
+    "title": "MLflow",
+    "repo": "mlflow/mlflow",
+    "why": "Explore experiment tracking, model versions and tracing.",
+    "revision": "e54344b51554c07c36dd4704f342e26e2e944099",
+    "updated": "2026-12-20"
+  },
+  {
+    "chapter": 11,
+    "title": "vLLM",
+    "repo": "vllm-project/vllm",
+    "why": "Study high-throughput serving, batching and memory management.",
+    "revision": "4ff5618742550655e6a3e1fba2ca062eca4757fe",
+    "updated": "2026-12-20"
+  },
+  {
+    "chapter": 12,
+    "title": "Fairlearn",
+    "repo": "fairlearn/fairlearn",
+    "why": "Compare group metrics, disparities and their limitations.",
+    "revision": "083d02ea4eb8ca2a5b9f19c9c315ad18f95b20d2",
+    "updated": "2026-12-20"
+  },
+  {
+    "chapter": 12,
+    "title": "NeMo Guardrails",
+    "repo": "NVIDIA-NeMo/Guardrails",
+    "why": "Study how application policies guide conversational systems.",
+    "revision": "7b101d48becbc26fcd3c43a886200bc418e8a09c",
+    "updated": "2026-12-18"
+  },
+  {
+    "chapter": 12,
+    "title": "Made With ML",
+    "repo": "GokuMohandas/Made-With-ML",
+    "why": "Review the lifecycle of a project from design to production.",
+    "revision": "3361aeb8ddfc2affdba9f545c978c38c85cee764",
+    "updated": "2026-03-04"
+  }
+]

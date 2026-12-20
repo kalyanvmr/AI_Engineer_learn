@@ -1,0 +1,45 @@
+What is artificial intelligence?|Imagine a librarian sorting letters. A person could write a rule that sends every letter containing “invoice” to accounts. Or we could show a computer thousands of sorted letters so it learns which clues matter. Both approaches can automate decisions. The second is machine learning, a branch of artificial intelligence (AI).~An AI engineer chooses the right approach, builds a usable system and checks what happens when it makes a mistake. Start with the smallest possible rule. The code below is Python, a language for giving the computer instructions. Press Run. The first line names a letter. The second displays a decision. No typing is required.|Change the words between the quotes to “my bill arrived”. Why did the rule miss it?|What turns a sorting system into an example of machine learning?|It learns the decision from examples|It runs on a computer|It has a chat window|The source of the decision matters. A fixed keyword rule follows the exact logic you supplied.
+letter = "please send the invoice"
+print("accounts" if "invoice" in letter else "general")
+
+Choose a problem worth solving|Before collecting data, name one person, one decision and one measurable outcome. For a support lead, the decision is who should answer a ticket. A useful measure is the number of tickets routed correctly on the first try. Include a limit on harm, such as a maximum wait for urgent cases.~A baseline is what happens today. If people route 80 of 100 correctly, a new tool routing 81 needs to save enough time to justify its cost. Compare on the same cases. Python uses / for division and * for multiplication.|Change correct to 76. Describe the difference in percentage points.|Which goal is easiest to test?|Cut wrong transfers from 20 to 10 per 100 tickets|Use a bigger AI model|Make support smarter|A measurable target defines the decision, denominator and direction. Add a time window and check urgent cases separately.
+correct = 81
+total = 100
+print(correct / total * 100, "% correct")
+print(correct - 80, "extra correct routes")
+
+Features, labels & datasets|A dataset is a collection of examples. Each row describes one thing at a specific time. A feature is an input you can observe when making a prediction. A label is the outcome you want to predict. For a letter, the text is a feature and the final department can be its label.~A table may contain a field added after the answer became known. Using it during training is leakage. An excellent score based on that field disappears when the application meets a new letter. Ask when each column first exists.|Add another example between the square brackets. Keep each example as a pair of text and department.|Which input leaks the answer at arrival?|The final department that resolved the letter|The incoming subject|The arrival hour|The final department exists only after routing. A real prediction can use only information available at arrival.
+rows = [("my invoice", "accounts"), ("lost book", "library")]
+for text, department in rows:
+    print("input", text, "target", department)
+
+How machines learn|In supervised learning, examples include answers. A classifier chooses a category, while regression estimates a number such as wait time. Unsupervised learning finds structure, for example groups of similar tickets, without department labels. Reinforcement learning studies sequences of actions with feedback called reward.~The example learns the average wait from previous tickets. It predicts the same number for everyone. Even this simple model is useful as a baseline. A complex system should earn its extra cost on unseen tickets.|Replace the last wait with 60. Run again and describe how one unusual case affects the model.|Predicting the number of minutes to resolution from past times is what task?|Regression|Clustering|Classification|Minutes are a numerical target. Predicting short, medium or long instead would be classification.
+waits = [3, 4, 5, 8]
+prediction = sum(waits) / len(waits)
+print("Estimated wait in minutes", prediction)
+
+Training and inference|Training turns examples into stored values called parameters. Inference applies those values to a new input. Suppose we learn how long each page takes to scan. The total seconds divided by total pages gives a rate that we save. A new job needs only the rate and its page count.~A prediction also makes assumptions. This model assumes every page takes the same time and there is no setup delay. Compare it with actual jobs of several sizes before trusting it.|Change new_pages from 4 to 20. Then change training_seconds. Which edit changes the learned rate?|Which step is inference?|Multiplying the saved rate by the next page count|Estimating the rate from old jobs|Recording the correct time|Inference uses a fixed model. Re-estimating its rate would be training.
+training_seconds = 30
+rate = training_seconds / 10
+new_pages = 4
+print(rate, "seconds per page")
+print(new_pages * rate, "seconds")
+
+Check unseen examples|A model can memorize its examples. Generalization means doing well on fresh examples from the intended setting. Use training data to learn parameters, validation data to choose settings, then a separate test set to estimate performance after the choices are fixed.~If the same customer appears in multiple sets, their writing style may reveal the answer. Group by customer for new-customer predictions. For forecasts train on the past and test on later dates. Here a lookup table gets every known example right but cannot recognize a new phrase.|Add a second unknown phrase to test. Explain why simply copying the test answers into known is misleading.|Which split should guide repeated design choices?|Validation|The final test set|Whichever set has the highest score|Reusing the test score to choose a model makes that score optimistic. Keep one evaluation independent.
+known = {"bill": "accounts", "borrow": "library"}
+test = ["bill", "payment"]
+for word in test:
+    print(word, known.get(word, "unknown"))
+
+Generative and predictive systems|A classifier can route a letter to one of a few departments. A generative model can write a reply. Language models learn distributions over the next piece of text, called a token. Repeating that prediction produces sentences. A plausible sequence can contain facts that are wrong.~The small table below represents invented next-word probabilities. Choosing the highest is called greedy decoding. The table has no access to a real order. A refund decision should come from an authoritative system and be checked before a draft is sent.|Give “rejected” a higher score and lower “approved” so the scores still sum to one. Does that change the real order?|What should confirm the refund status?|An authorized order record|The most fluent reply|The longest reply|Likelihood measures a textual preference. It does not verify an external event.
+scores = {"approved": 0.6, "pending": 0.3, "rejected": 0.1}
+word = max(scores, key=scores.get)
+print("Your refund is", word)
+
+Build your first classifier|A nearest-neighbor classifier stores labeled examples and finds the closest one to a new case. Suppose a small shop sells notebooks in two sizes. We know the widths of three samples. For a new width, subtract each sample width and ignore the sign. The smallest difference wins.~The example uses one measurement. A width of 13 is much closer to 12 than to 20. But even a width of 100 gets an answer. A sensible product can abstain, meaning it asks for help when the closest sample is too far away.|Try 100. Add a check that prints “review” when the nearest distance exceeds 4.|What happens when two samples are equally close here?|The first minimum in the list wins|Python invents a third size|The program retrains itself|The min function keeps the first item on ties. Choose and document a tie policy if order should not matter.
+samples = [(10, "pocket"), (12, "pocket"), (20, "desk")]
+width = 13
+def distance(sample):
+    return abs(sample[0] - width)
+nearest = min(samples, key=distance)
+print(nearest[1], "distance", distance(nearest))

@@ -1,0 +1,61 @@
+Tensors, shapes & batches|A tensor is an array with any number of axes. A scalar has none. A photograph might have channels, height and width. A batch adds a leading example axis. Write down names and dimensions before reshaping, because matching element counts alone cannot preserve meaning.~PyTorch commonly uses (batch, channels, height, width). A 32-bit floating value occupies four bytes. Training also needs intermediate activations, gradients and optimizer state. Estimate these costs before increasing batch size.|Double both spatial dimensions. Why does the memory estimate quadruple?|Which dimension counts images here?|The first|The last|The number of channels|A batch groups examples. RGB describes three color channels within each example.
+from math import prod
+shape = (16, 3, 128, 128)
+print(prod(shape), "values")
+print(prod(shape)*4/1024**2, "MiB")
+
+Neurons and activations|A neuron computes a weighted sum plus bias, then applies an activation function. ReLU returns the larger of zero and the input. Hidden layers combine many such units. Without nonlinearities, composing linear layers with biases still gives one affine transformation.~Two ReLU units can build an absolute value function. One responds to positive inputs, the other to negatives with their sign reversed. Their sum makes a corner that a straight line cannot express.|Shift the two units to compute the distance from 2 instead of zero.|Why include nonlinear activations?|To represent curved or piecewise decisions|To store the dataset|To remove all parameters|Stacking affine transformations alone cannot create a bend in a learned function.
+def relu(x):
+    return max(0,x)
+for x in [-3,-1,0,2]:
+    print(x, relu(x) + relu(-x))
+
+Forward pass and cross-entropy|A forward pass sends inputs through a network to produce scores. Softmax converts competing scores into positive probabilities summing to one. Subtract the largest score before exponentiating to avoid overflow. For one correct class the loss is minus the natural logarithm of its probability.~If the true class probability falls from 0.9 to 0.1, the penalty grows sharply. PyTorch CrossEntropyLoss expects raw logits for ordinary single-label classification and applies the log-softmax internally.|Add 1000 to every score. Predict what happens to the probabilities.|What goes into PyTorch CrossEntropyLoss as model output?|Raw logits|Only the winning class index|Rounded percentages|It calculates a numerically stable log-softmax. A second softmax changes the objective.
+from math import exp, log
+scores = [2,1,0]
+values = [exp(x-max(scores)) for x in scores]
+p = [v/sum(values) for v in values]
+print(p, "loss for class 0", -log(p[0]))
+
+Backpropagation|The chain rule links derivatives along a computation. If h = wx and loss = (h − y)², a small change in w affects h by x times that change. The loss changes by 2(h − y) times the change in h. Multiply to obtain the weight gradient.~Backpropagation reuses intermediate values while moving from loss toward earlier parameters. Automatic differentiation records the operations. For a tiny test, compare the analytic gradient to a symmetric finite difference with a small step.|Change x and verify both derivatives still agree to several decimal places.|How does a gradient reach an earlier layer?|By the chain rule through later operations|By copying the prediction|By shuffling labels|Each path contributes a product of local derivatives. Contributions add where paths meet.
+x, w, y = 3, 2, 4
+def loss(w):
+    return (w*x-y)**2
+eps = 0.0001
+print(2*(w*x-y)*x)
+print((loss(w+eps)-loss(w-eps))/(2*eps))
+
+Optimizers and schedules|Stochastic gradient descent estimates a gradient from a mini-batch. Momentum accumulates a decaying history so consistent directions build speed. Adam tracks both a first moment and a squared-gradient moment to scale individual updates. AdamW separates weight decay from that scaling.~Learning-rate warmup begins gently. Decay reduces the update size later. Record loss and gradient norms. A sudden explosion can signal too high a rate or bad inputs. Gradient clipping limits unusually large updates.|Set momentum to zero and compare the final position. Check whether a faster first approach means better convergence.|Which quantity sets the basic step scale?|Learning rate|Class name|Test set size|The optimizer multiplies its update direction by the learning rate.
+w, velocity = 4, 0
+momentum = 0.8
+for t in range(12):
+    rate = 0.1 / (1 + t/10)
+    velocity = momentum * velocity + 2*w
+    w -= rate * velocity
+    print(t, round(w,3))
+
+A PyTorch training loop|Create a model with nn.Linear(1, 1), a loss with nn.MSELoss() and an optimizer with torch.optim.SGD(model.parameters(), lr=0.05). A DataLoader yields input and target batches. One epoch visits the training set once.~For each batch call optimizer.zero_grad(), compute loss = criterion(model(x), y), call loss.backward(), then optimizer.step(). Gradients accumulate unless cleared deliberately. The lab performs these same operations by hand on one parameter, so it runs without installing PyTorch.|Move grad = 0 before the epoch loop. Watch stale gradients change training.|Which operation normally updates PyTorch parameters?|optimizer.step()|loss.backward()|model.train()|Backward computes gradients. Step applies them. Calling train changes the behavior of layers such as dropout.
+w = 0
+for epoch in range(6):
+    grad = 0
+    batch = [(1,2),(2,4)]
+    for x,y in batch:
+        grad += 2*(w*x-y)*x / len(batch)
+    w -= 0.1*grad
+    print(epoch, w)
+
+Dropout, normalization & checkpoints|Dropout randomly masks activations during training to reduce dependence on individual units. Inverted dropout rescales survivors to preserve their expected value. Batch normalization uses batch statistics during training and typically stored statistics in evaluation. Layer normalization normalizes within each example.~Use model.eval() and torch.inference_mode() together when validating. Save weights from the best validation epoch along with preprocessing and class names. For resumable training save optimizer state too. Never select a checkpoint on the test score.|Set keep to 1 and compare the mean and variability with 0.5.|What switches dropout off in a PyTorch model?|model.eval()|Clearing gradients|Saving to disk|Evaluation mode controls dropout. Disabling gradient recording is a separate operation.
+from random import Random
+from statistics import mean
+rng, keep = Random(1), 0.5
+samples = [2/keep if rng.random()<keep else 0 for _ in range(1000)]
+print(samples[:8], mean(samples))
+
+Debug training systematically|Begin by fitting a tiny clean batch. A sufficiently flexible network should nearly memorize it. If it cannot, inspect labels, shapes, scaling, loss inputs and whether weights actually change. Compare against a trivial baseline before increasing model size.~Track training and validation losses together. If only training improves, try stronger regularization or more representative data. Early stopping ends a run after several checks without improvement, while keeping the earlier best checkpoint.|Set patience to 1 and then 3. Which epoch should you restore?|Which checkpoint should you keep below?|Epoch 3|The last epoch by default|Epoch 1|The smallest validation loss is 0.3 at epoch 3. Waiting longer does not make a later checkpoint better.
+best, patience = float("inf"), 2
+for epoch, loss in enumerate([0.9,0.5,0.3,0.4,0.6],1):
+    if loss < best:
+        best, saved = loss, epoch
+    if epoch-saved >= patience:
+        break
+print("Stopped", epoch, "restore", saved)

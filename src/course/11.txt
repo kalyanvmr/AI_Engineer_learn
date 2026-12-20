@@ -1,0 +1,49 @@
+Design a production architecture|Start with traffic, data freshness, privacy, acceptable response time and failure tolerance. Batch prediction computes many results ahead of time. An online service handles each request as it arrives. A queue lets slow tasks run separately and return an ID for status checks.~Sketch the path from input validation through features, inference and response. Include timeouts and a fallback. At steady traffic, average simultaneous requests roughly equal arrivals per second times average time spent in the system. Peaks require headroom.|Triple request time without changing arrivals. What does this imply for concurrent capacity?|Which work is a natural batch job?|A nightly catalog forecast|A live keystroke suggestion|A per-click permission check|A nightly deadline allows scheduled processing. Interactive actions need timely responses.
+arrivals = 50
+seconds = 0.4
+print("average in flight", arrivals * seconds)
+
+Serve a versioned model|Expose a stable HTTP contract like POST /v1/predict. Validate shape, types, limits and missing fields before inference. Return a version and request ID with the prediction. A readiness probe should fail until the correct weights and transforms are loaded.~With FastAPI, declare a Pydantic request model and a route using @app.post("/v1/predict"). Load the model once during startup. This portable lab implements the handler separately so it can be tested without a running web server.|Pass a negative quantity, then a Boolean. Check that neither is treated as a valid count.|Why return a model version?|To connect a prediction to a specific release|To expose private training rows|To avoid checking inputs|Tracing a regression requires knowing exactly which model served the affected requests.
+def predict(count):
+    if type(count) is not int or not 0 <= count <= 100:
+        return 422, "Invalid count"
+    return 200, {"version":"v1", "estimate":2*count+1}
+print(predict(4))
+print(predict(-1))
+
+Containers and environments|A container image packages the runtime, dependencies and application into immutable layers. A container is a running instance. Build from a pinned base, copy the lockfile, install exact dependencies, then copy the app. Run as a non-root user and supply secrets at runtime.~Keep model artifacts versioned and verify compatibility before accepting requests. Test a small input on the deployment hardware. A package lock alone does not fix GPU driver differences. The following check mimics a release compatibility gate.|Change the available feature count. Observe how a bad release is blocked before prediction.|Which detail belongs outside a distributable image?|A private service token|The required runtime version|A dependency lockfile|Image layers can be read by anyone with access to the image. Use a managed secret at runtime.
+required = {"features":4,"schema":2}
+current = {"features":4,"schema":1}
+errors = [k for k in required if required[k]!=current.get(k)]
+print("block", errors) if errors else print("ready")
+
+Experiment tracking and registries|An experiment tracker stores parameters, metrics and artifacts for each run. A model registry assigns versions, owners and release aliases to artifacts approved for use. A deployment must resolve an alias to a fixed version for reliable logs.~Log the dataset, code revision, split and evaluation slices. Include latency and memory alongside accuracy. MLflow provides tracking and registry APIs. Here a list of runs shows why the highest score can miss a service objective.|Tighten the latency budget. Add a safe fallback when every run misses it.|Which information lets you reconstruct an experiment?|Data snapshot, revision, settings and split|A model nickname|Only its final score|An artifact without lineage is hard to audit or reproduce.
+runs = [("r1",0.89,80),("r2",0.94,210),("r3",0.92,95)]
+passed = [r for r in runs if r[2]<=100]
+print(max(passed,key=lambda r:r[1],default="no release"))
+
+Inference optimization|Profile tokenization, prefill, decoding and network time separately. Prefill processes the prompt. Decoding generates successive tokens while a key-value cache reuses previous attention computations. Continuous batching can fill slots as requests complete.~Quantization uses fewer bits per weight. Lower precision can reduce memory, with possible quality loss and hardware-dependent speed. A memory estimate must also include scale factors, runtime buffers and the cache. Compare quality at equal latency before adopting a format.|Change the parameter count to 13 billion. Why might a nominal fit still run out of memory?|What grows with context length and concurrent sequences?|The key-value cache|The fixed weight count|The architecture name|Each active sequence needs intermediate keys and values for previous positions.
+parameters = 7_000_000_000
+for bits in [16,8,4]:
+    print(bits, "bits", parameters*bits/8/1e9, "GB of weights")
+
+Scaling training and serving|Data parallelism gives each worker a model replica and different examples. Gradients are aggregated before the shared update. Tensor parallelism splits operations across devices. Pipeline parallelism splits layers into stages. Each strategy spends time communicating.~Gradient accumulation combines multiple micro-batches before one optimizer update. For equal worker loads the effective batch equals examples per worker times workers times accumulation steps. Check learning rate and convergence when changing it. More hardware rarely scales perfectly.|Double the workers and halve accumulation. What stays the same?|Why might doubling devices deliver less than double speed?|Communication and waiting|More devices remove all overhead|The dataset doubles automatically|Workers must exchange updates and can stall behind slow peers or data loading.
+workers, micro, steps = 4, 8, 3
+print("effective batch", workers*micro*steps)
+single, distributed = 100, 35
+print("speedup", single/distributed, "efficiency", single/distributed/workers)
+
+CI, canaries & rollback|Continuous integration runs checks on each proposed change. Validate data contracts, feature parity, model quality, critical slices and service performance. Promote a single tested artifact rather than rebuilding differently at release time.~Shadow mode runs a candidate without acting on its predictions. A canary sends a small live traffic share to it. Define acceptable error rate, minimum sample size and a rollback version before launch. Use an experiment with proper assignment to measure product impact.|Change failures to 2 and requests to 100. Why might a smaller sample still require waiting?|Which rollout can observe live inputs without changing user answers?|Shadow mode|A full replacement|An unrestricted launch|Shadow predictions are logged for comparison while the existing system remains authoritative.
+failures, requests = 9, 500
+if requests < 300:
+    print("collect more")
+elif failures/requests > 0.01:
+    print("rollback to v1")
+else:
+    print("review next stage")
+
+Monitoring and drift|Watch request volume, errors, latency, costs and data quality immediately. Once labels arrive, measure prediction quality by slice. Data drift means the input distribution changed. Concept drift means the relationship between inputs and targets changed. The two can occur independently.~An input shift is a reason to investigate. Verify instrumentation, compare outcomes and check for seasonality before retraining. Keep a runbook with an owner, a safe fallback and conditions for recovery. Total variation distance compares two categorical distributions on a zero-to-one scale.|Make both distributions identical. Then shift all traffic to category two. What can you conclude about quality?|What directly tests whether prediction quality fell?|Recent representative labels and predictions|A feature shift alone|A larger training set|Labels let you measure task error. Unlabeled signals are useful early warnings.
+before = [0.7,0.2,0.1]
+now = [0.4,0.3,0.3]
+tv = sum(abs(a-b) for a,b in zip(before,now))/2
+print("shift", round(tv,2), "investigate", tv>0.15)

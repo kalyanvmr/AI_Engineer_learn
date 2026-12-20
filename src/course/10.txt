@@ -1,0 +1,60 @@
+Retrieval-augmented generation|RAG retrieves relevant documents and gives them to a generator as evidence. The indexing path extracts text, splits it into passages and records source IDs, permissions and versions. The query path filters access, retrieves candidates and supplies selected passages to the model.~A useful answer cites the passages supporting each claim. When none support the question, ask for clarification or decline to guess. This first retrieval example returns an exact excerpt using word overlap, with no generation step.|Change the query to “shipping date”. Confirm that unsupported questions get no answer.|Which failure should be fixed in retrieval first?|The supporting document never reaches the prompt|Correct evidence is cited incorrectly|The output has extra spaces|A generator cannot ground a claim in evidence it never received. Inspect retrieved passages before rewriting prompts.
+docs = {"A":"returns accepted within 30 days","B":"open on Monday"}
+query = set("returns policy".split())
+score = lambda key: len(query.intersection(docs[key].split()))
+best = max(docs,key=score)
+print((best,docs[best]) if score(best) else "No evidence")
+
+Chunking and metadata|A chunk must make sense on its own and fit the model’s budget. Start at natural boundaries like sections and paragraphs. Overlap retains context across edges but duplicates content. Keep a parent document ID and offsets so results can link to the original passage.~Track chunk size in the tokenizer’s units in production. This demonstration uses words. Compare strategies by asking questions whose answers span boundaries and measuring evidence recall at a fixed budget.|Set overlap to zero. Which phrases get split? Try preserving an entire heading with its paragraph.|What does overlap trade for continuity?|Additional index space and repeated text|Removal of all metadata|A guaranteed correct answer|Overlap indexes some tokens multiple times. Repeated passages also occupy prompt space.
+words = "Keep the box Returns require proof of purchase within thirty days".split()
+size, overlap = 5, 2
+assert 0 <= overlap < size
+for start in range(0,len(words),size-overlap):
+    print(start, " ".join(words[start:start+size]))
+    if start+size >= len(words):
+        break
+
+Vector search & indexes|Embed queries and documents with compatible encoders. Exact search scores every candidate. An approximate nearest neighbor index trades some recall for speed. HNSW follows links between nearby vectors in a layered graph. Inverted files first select promising groups of vectors.~Benchmark candidates against exact neighbors on a representative query sample. Report recall at k, memory, p95 latency and filtering behavior. Apply authorization before evidence is exposed. Re-embed documents when switching to an incompatible embedding space.|Replace one approximate hit with a missing exact hit. Recompute recall at three.|Why compare with exhaustive search?|To measure the neighbors missed by approximation|To prove every neighbor is relevant to a user|To remove the need for labels forever|Exact neighbors measure index fidelity. Human relevance labels measure whether the embedding is useful.
+exact = [7,2,9]
+approx = [7,9,4]
+hits = set(exact).intersection(approx)
+print("recall@3", len(hits)/len(exact))
+
+Hybrid ranking and rerankers|Lexical search such as BM25 rewards matching terms and discounts common words. Vector search finds paraphrases. Reciprocal rank fusion combines rankings by adding 1/(constant + rank) for each result. This avoids assuming the original scores are comparable.~A cross-encoder reads a query and candidate together for a more precise score. Apply it only to a shortlist to control cost. It cannot recover a relevant passage that the first stage missed.|Move C to first place in both lists. Explain how agreement changes its fused rank.|Why rerank only a shortlist?|Jointly encoding each pair costs more|It always improves recall to 100%|A shortlist eliminates all duplicates|The first stage cheaply narrows the search. The second spends more computation per candidate.
+scores = {}
+for ranking in [["A","B","C"],["B","D","C"]]:
+    for rank,key in enumerate(ranking,1):
+        scores[key] = scores.get(key,0) + 1/(60+rank)
+print(sorted(scores,key=scores.get,reverse=True))
+
+Grounding and citations|Grounding means every verifiable claim is supported by supplied evidence. Keep citation IDs attached to chunks and validate that returned references exist. Then check whether the passage actually supports the claim. A genuine citation can still be irrelevant.~Evaluate retrieval with labeled supporting passages, and generation using the correct evidence in a separate test. Compare the two to locate failure. This lab checks membership only. It cannot verify meaning.|Try a false claim with a valid reference. Which part of the evaluation is missing?|What proves a citation is more than a valid ID?|The cited text supports the specific claim|The ID is short|The model sounds certain|Existence is a necessary mechanical check. Entailment requires comparing the claim with the evidence.
+evidence = {"D1":"Returns within 30 days"}
+citations = ["D1","D2"]
+print("unknown citations", set(citations).difference(evidence))
+print("Read before publishing", evidence["D1"])
+
+Tools, schemas and MCP|A tool call is a structured request for application code to perform a task. The model proposes a tool and arguments. Your application validates, authorizes, executes and returns a typed result. Keep side effects behind explicit approval and enforce access at the service.~Model Context Protocol (MCP) standardizes communication between a host’s clients and servers exposing tools, resources and prompts. Discovery describes capabilities. It does not grant access. This local dispatcher illustrates one narrow tool, without a network connection.|Try an unknown tool name and an unapproved book. Check that neither returns a private result.|Who must enforce permission for a tool call?|The application and backing service|The generated explanation alone|A clever tool description|Treat model output like any other untrusted request and check access outside the model.
+def call(name, book):
+    allowed = {"atlas": 4}
+    if name != "stock" or book not in allowed:
+        return "unavailable"
+    return {"count": allowed[book]}
+print(call("stock","atlas"))
+print(call("edit","atlas"))
+
+Agents and bounded workflows|A workflow follows a predefined path. An agent uses observations to choose its next action. Prefer a workflow for stable sequences. When a task needs dynamic decisions, define a small action set, persistent task state and explicit stopping conditions.~Record every transition, cap time and spending, and send irreversible operations for review. Recover from partial work using checkpoints. Limit how long user data stays in memory. Here a predetermined list stands in for model decisions.|Remove the finish action. Check that the loop still stops and produces a handoff.|What prevents a repeated action from running forever?|A hard step budget enforced by code|A request to be efficient|Longer history alone|A deterministic bound holds even when the planner repeats itself or a service fails.
+actions = ["search","read","finish","search"]
+for step, action in enumerate(actions[:3],1):
+    print(step, action)
+    if action == "finish":
+        print("done")
+        break
+else:
+    print("handoff")
+
+Trace and evaluate an agent|A trace records the stages of a request, durations, tool choices, versions and outcomes. Redact private details. Check the final state against an expected state, including unintended side effects. A convincing final message can hide a failed action.~Replay fixtures in a sandbox. Run multiple trials for nondeterministic planners. Compare pass rate, tool failures, human interventions and cost per successful task. Track each separately because the same success rate can hide wasted calls.|Add a successful run costing 10 units. Compare success rate with cost per success.|Why include failed runs in total cost?|They consume resources even if no task completes|Failures are always free|To lower the numerator|The service pays for every attempted call. Divide total spend by completed tasks.
+runs = [(True,3),(False,5),(True,2)]
+done = sum(ok for ok,cost in runs)
+cost = sum(cost for ok,cost in runs)
+print("success rate", done/len(runs))
+print("cost per success", cost/done if done else "undefined")

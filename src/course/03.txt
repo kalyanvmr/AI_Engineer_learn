@@ -1,0 +1,47 @@
+Numbers, functions & graphs|A function maps an input to an output. In y = 2x + 3, each extra unit of x adds two to y. The slope is 2 and the intercept is 3, the value when x is zero. Plotting input horizontally and output vertically gives a straight line.~A delivery estimate could mean three minutes of preparation and two minutes per kilometer. Changing the intercept shifts every estimate equally. Changing the slope affects distant deliveries more.|Set the slope to 1 and then the intercept to 6. Compare the first and last lines.|At x = 0 what remains?|The intercept|The slope|Twice the slope|Any number multiplied by zero vanishes. A constant offset survives.
+for x in range(5):
+    y = 2 * x + 3
+    print(x, "*" * y, y)
+
+Vectors and dot products|A vector is an ordered list of numbers. Use one position per feature and keep units consistent. A dot product multiplies matching positions and adds them. It is the central operation in a linear model.~With 2 adult tickets and 3 child tickets, weights of 10 and 4 produce 2 × 10 + 3 × 4 = 32. Learned weights can also be negative. Mixing the feature order silently corrupts the result.|Swap the weights. Explain the difference even though the vector lengths still match.|What is [1, 2] dotted with [3, 4]?|11|10|[3, 8]|The elementwise products are 3 and 8. Summing gives a single scalar.
+x = [2, 3]
+w = [10, 4]
+print(sum(a*b for a,b in zip(x, w)))
+
+Matrices and transformations|A matrix is a rectangle of numbers. Multiplying an m by n matrix by an n by p matrix creates an m by p result. Each entry is a dot product of a row on the left and a column on the right.~Batch prediction uses one row per customer and one weight column per output. Transposing swaps rows and columns. Matrix order matters because the shared dimension must match and the operations represent different transformations.|Add a third input row. Then add a third output column to each weight row.|What shape results from (5, 3) times (3, 2)?|(5, 2)|(3, 3)|(2, 5)|The inner dimensions match. Five examples each receive two scores.
+X = [[1, 2], [3, 4]]
+W = [[1, 0], [0, 2]]
+for row in X:
+    print([sum(a*b for a,b in zip(row,c)) for c in zip(*W)])
+
+Distance and direction|Euclidean distance is the square root of the sum of squared coordinate differences. Cosine similarity divides the dot product by the product of vector lengths. It measures alignment on a scale from −1 to 1 for nonzero vectors.~The arrows [1, 2] and [3, 6] point the same way but have different lengths. Cosine is useful when direction captures meaning. If how much someone buys matters, normalizing away that signal can hurt.|Try b = [2, -1]. What happens when two directions are perpendicular?|Which input makes cosine undefined?|A zero vector|Two identical nonzero vectors|Two perpendicular unit vectors|Division by zero is undefined. Decide how to handle empty embeddings before indexing them.
+from math import dist, hypot
+a, b = [1,2], [3,6]
+dot = sum(x*y for x,y in zip(a,b))
+print(dist(a,b), dot / (hypot(*a)*hypot(*b)))
+
+Probability and Bayes’ rule|A probability is a number from zero to one. Conditional probability narrows the group you count. P(alert given fault) counts faults that trigger alerts. P(fault given alert) counts alerts that are real faults. These can be very different.~Imagine 10 faults among 1,000 items. A detector catches 9 faults and flags 99 good items. Only 9 of 108 alerts are real. Bayes’ rule combines the prior fault rate with how likely an alert is in each group.|Increase the number of faults tenfold while keeping the detection and false alarm rates fixed.|What is the denominator for the chance of a fault given an alert?|All alerts|All faults|All items|Conditioning on alerts restricts the population to the items that triggered one.
+faults = 10
+hits = faults * 0.9
+false_alarms = (1000 - faults) * 0.1
+print(round(hits / (hits + false_alarms), 3))
+
+Distributions, spread & outliers|A distribution describes which values occur and how often. The mean is the sum divided by the count. The median is the middle after sorting. Variance averages squared deviations from the mean, and standard deviation restores the original units.~A single very slow response can move mean latency far above the usual experience. Report the median and a high percentile alongside it. A p95 of 300 milliseconds means approximately 95% of responses finish within that time.|Replace 900 with 104. Which measure changes least?|Which statistic usually resists one extreme delay?|Median|Mean|Maximum|The median depends on ranks. A very large value may keep the same rank as a smaller outlier.
+from statistics import mean, median, pstdev
+times = [98, 99, 100, 102, 900]
+print(mean(times), median(times), round(pstdev(times), 2))
+
+Sampling and uncertainty|A sample represents only part of a population. If a model gets 8 of 10 examples right, another set of ten may give a very different result. Bootstrap resampling draws from observed rows with replacement and repeats a statistic to estimate its variability.~Sort the repeated estimates and read the middle 95% as a rough percentile interval. This assumes representative, independent rows. Resample whole users when their records are correlated. More resamples cannot repair a biased sample.|Repeat the list ten times and compare interval widths. Why would copying the real observations be dishonest?|What does the bootstrap fail to fix?|A missing user population|Variation in resampled scores|The ability to draw a row twice|No resample contains an example absent from the original data. Collect missing groups directly.
+from random import Random
+r = Random(7)
+hits = [1]*8 + [0]*2
+n = len(hits)
+scores = sorted(sum(r.choices(hits, k=n))/n for _ in range(1000))
+print(scores[25], scores[974])
+
+Derivatives and gradient descent|A derivative measures how fast a function changes near a point. For the squared error (w − 3)² the derivative is 2(w − 3). Above 3 this is positive. Subtracting a small multiple of it moves w downhill. For many parameters the list of partial derivatives is the gradient.~The multiplier is the learning rate. Tiny steps can waste time while large steps can overshoot. Watch both the value and loss after each update. This is the basic mechanism behind training large neural networks.|Change rate to 1 and then 1.2. Compare oscillation with divergence.|At w = 1, which way should w move to reduce the loss?|Increase|Decrease|Stay fixed|The gradient is −4. Subtracting a negative step increases w toward 3.
+w, rate = 0, 0.2
+for step in range(8):
+    gradient = 2 * (w - 3)
+    w -= rate * gradient
+    print(step, round(w, 3), round((w-3)**2, 4))

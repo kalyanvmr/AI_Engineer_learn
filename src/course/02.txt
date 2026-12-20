@@ -1,0 +1,64 @@
+Your first Python program|Python executes instructions from top to bottom. A name on the left of = stores the result on the right. Quotes create text, called a string. An integer counts whole units, a float represents approximate decimals and a Boolean is True or False.~A delivery fee is a number even if a form sent it as text. Convert with float before doing arithmetic. The # symbol starts a comment for humans. The browser lab runs Python locally, so start by changing just one value.|Change copies to 4 and predict the output. Try removing float and see what multiplying a string does.|What does "3" * 2 produce?|"33"|6|An empty string|Multiplication repeats a string. Changing the type with int("3") makes it numerical.
+price = "2.50"
+copies = 3
+cost = float(price) * copies  # convert first
+print(cost, type(cost))
+print(cost < 10)
+
+Lists, dictionaries & sets|A list holds values in order. Index 0 selects the first item and a slice like [1:3] stops before index 3. A dictionary pairs keys with values. Use it when names are more meaningful than positions. A set keeps only unique values.~For a small dataset, store a list of dictionaries with the same keys. A set is useful for counting distinct labels but loses repetitions, which matter for frequencies. Missing dictionary keys raise an error unless you handle them.|Append another row with label blue. Compare the total row count with the distinct label count.|Which structure preserves duplicate labels in order?|A list|A set|A dictionary keyed only by label|List positions retain every occurrence. A repeated dictionary key replaces the previous value.
+rows = [{"label": "red"}, {"label": "blue"}, {"label": "red"}]
+print(rows[0]["label"])
+labels = [row["label"] for row in rows]
+print(labels[1:3], len(rows), len(set(labels)))
+
+Decisions and loops|An if statement chooses a branch. The comparison >= means greater than or equal. Use == to test equality. A for loop repeats a block once per value. The spaces after a colon tell Python which lines belong together.~A threshold turns a continuous score into a decision. Every positive result consumes review time. Try a stricter threshold and count how many cases remain. Real systems also track mistakes among rejected cases.|Set the threshold to 0.8. Compare > with >= on the boundary.|How many values meet the original threshold?|Two|One|Three|Both 0.5 and 0.8 qualify. The equality case matters whenever scores are rounded.
+scores = [0.2, 0.5, 0.8]
+threshold = 0.5
+count = 0
+for score in scores:
+    if score >= threshold:
+        count += 1
+print("Review", count)
+
+Functions, scope & errors|A function gives a reusable name to a calculation. Parameters are local inputs. return sends a result back to the caller. A function that only prints returns None, which cannot be multiplied as a score.~An empty dataset has no mean. Raising a specific exception makes that case visible. Catch errors where you can decide what to do. A silent zero could make an empty evaluation look perfect.|Pass an empty list to mean. Then try the string "2" alongside a number and read the last line of the error.|Which keyword gives the result back to another calculation?|return|print|def|The caller receives a returned value. Printing is a display side effect.
+def mean(values):
+    if not values:
+        raise ValueError("Need a measurement")
+    return sum(values) / len(values)
+try:
+    print(mean([2, 4, 9]))
+except ValueError as error:
+    print("Check data", error)
+
+Files, JSON and APIs|JSON represents objects as key-value pairs and lists as arrays. An API is a contract between programs. An HTTP client might POST JSON to /predict and receive a JSON score. The bytes that cross the network must be decoded and validated.~Use json.loads for text already in memory. For a local file, use with open("data.json") as f and json.load(f). The with block closes the file. Here a sample response keeps the exercise offline.|Change the score to 1.2 and add a check for the range from zero to one.|Which call turns JSON text into a Python object?|json.loads|json.dumps|str|Loads reads a serialized string. Dumps goes in the other direction.
+import json
+response = '{"id": 17, "score": 0.86}'
+record = json.loads(response)
+print(record["score"] * 100)
+print(json.dumps({"accepted": record["score"] >= 0.8}))
+
+Arrays and vectorization|An array stores a regular grid of values. A dataset with two examples and three features has shape (2, 3). Axis 0 runs down examples and axis 1 runs across features. Combining arrays requires aligned dimensions.~NumPy performs operations in compiled loops. With a NumPy array X, X.mean(axis=0) calculates one mean per column. This standard Python version uses zip(*rows) to gather the corresponding positions. Check equal lengths because zip stops at the shortest input.|Add a third row and calculate the new column means by hand first.|What shape describes ten rows with four features each?|(10, 4)|(4, 10)|(14,)|Rows are examples in this convention. The second dimension counts features.
+rows = [[2, 4, 6], [4, 6, 8]]
+assert all(len(r) == 3 for r in rows)
+columns = list(zip(*rows))
+print(columns)
+print([sum(c) / len(c) for c in columns])
+
+Modules, classes & tests|A module is a Python file whose definitions other files can import. A class bundles state with operations. Here each model keeps its own threshold. The self parameter refers to the current instance.~A test states an observable expectation. Check values below, at and above a threshold. An assertion stops execution when a condition is false. In an application use explicit checks for untrusted input because Python can disable assertions.|Change >= to >. Identify the first broken expectation before fixing it.|Why create two instances here?|To compare policies without shared mutable settings|To make scores random|To double the data|Each instance has an independent cutoff. This makes experiments easier to isolate.
+class Gate:
+    def __init__(self, cutoff):
+        self.cutoff = cutoff
+    def accept(self, value):
+        return value >= self.cutoff
+easy, strict = Gate(0.5), Gate(0.9)
+assert easy.accept(0.5)
+assert not strict.accept(0.5)
+print("Both tests passed")
+
+Reproducible work with Git|A notebook is useful for exploration, but hidden cell state can make an experiment hard to repeat. Restart and run all cells in order. Put reusable code in a file. In a terminal, python -m venv .venv creates an isolated environment. Select it in your editor and pin dependency versions.~Run git init once in a new local folder, then git add train.py and git commit -m "First baseline" to record a snapshot. Save its commit ID with the data version, seed and metric. A seed starts a repeatable pseudorandom sequence. Hardware and library changes can still affect results.|Change the seed on the second run. What else must you record to reproduce a split?|Which record makes the comparison easiest to repeat?|Code revision, data version, environment and seed|A screenshot of the best score|The date alone|A model score depends on code, data, dependencies and randomness. Record the actual split when possible.
+from random import Random
+items = list(range(10))
+def holdout(seed):
+    return Random(seed).sample(items, 3)
+print(holdout(42))
+print(holdout(42))

@@ -1,0 +1,59 @@
+Linear regression and loss|Regression predicts a number. A straight line predicts w times x plus b. Training chooses the slope w and offset b to reduce a loss, a measure of error. Mean squared error averages squared differences so large misses have more influence than small ones.~For two parameters, the derivative with respect to w multiplies each error by its input. The derivative for b treats every input as one. Average the gradients before each update. In scikit-learn, LinearRegression().fit(X, y) solves ordinary least squares directly.|Double the target values. Check the final slope and offset against the equation you expect.|What units does mean absolute error use?|The original target units|Squared target units|A fraction between zero and one|Absolute error keeps the target scale. Squaring changes units and penalizes large residuals more.
+rows = [(0,1), (1,3), (2,5)]
+w = b = 0
+for step in range(100):
+    errors = [(x, w*x+b-y) for x,y in rows]
+    w -= 0.1 * sum(2*x*e for x,e in errors)/len(rows)
+    b -= 0.1 * sum(2*e for x,e in errors)/len(rows)
+print(round(w,2), round(b,2), "prediction", round(w*3+b,2))
+
+Logistic regression|Binary classification predicts one of two outcomes. Logistic regression turns a weighted sum called a logit into a probability with the sigmoid function, 1 divided by (1 + exp(−z)). A zero logit maps to 0.5. Binary cross-entropy penalizes confident errors heavily.~The model estimates a probability. A separate policy picks a threshold based on costs. Lowering it generally catches more positives and raises false alarms. Check calibration by comparing predicted probabilities with actual frequencies in each range.|Try cutoffs of 0.25 and 0.9. Count how many reviews each would trigger.|Which change can you make without refitting the weights?|Change the review threshold|Learn a new coefficient|Add a new learned feature|The threshold acts on model outputs. It can be chosen on validation data after training.
+from math import exp
+for x in [-2,-1,0,1,2]:
+    p = 1 / (1 + exp(-x))
+    print(x, round(p,3), p >= 0.5)
+
+Precision, recall & F1|A confusion matrix counts true positives, false positives, false negatives and true negatives. Precision asks how many alerts were correct. Recall asks how many actual positives were found. F1 is their harmonic mean. A system predicting “no” everywhere can have high accuracy on rare events.~Plot precision against recall across thresholds to study rare positives. ROC instead compares recall with the false positive rate. Neither curve chooses your operating cost. Define what happens if a denominator is zero.|Increase false positives while keeping hits unchanged. Which metric stays constant?|When missed faults are especially costly, which metric tracks coverage?|Recall|Precision|Specificity|Recall divides detected faults by all actual faults, including misses.
+tp, fp, fn, tn = 8, 4, 2, 86
+p = tp / (tp + fp)
+r = tp / (tp + fn)
+print("precision, recall, F1", p, r, 2*p*r/(p+r))
+
+Trees, forests & boosting|A decision tree asks questions about features, splitting rows to make child groups more uniform. Gini impurity for a binary group is 2p(1 − p) where p is the positive share. Compare candidate splits by the size-weighted impurity left after splitting.~A deep tree can memorize noise. A random forest averages trees trained on varied samples and feature subsets. Gradient boosting fits successive trees to correct remaining errors. Limit depth and tune the number of trees on validation data.|Change the last label to zero. Which split leaves the least impurity?|Why average diverse trees?|To reduce sensitivity to a particular training sample|To force every tree to agree|To remove the need for validation|Partly independent errors tend to cancel. Highly correlated errors remain.
+labels = [0,0,1,1,1]
+def impurity(a):
+    p = sum(a)/len(a)
+    return 2*p*(1-p)
+for i in range(1,len(labels)):
+    groups = [labels[:i], labels[i:]]
+    print(i, sum(len(g)*impurity(g) for g in groups)/len(labels))
+
+Underfitting and regularization|Underfitting appears when even training performance is poor. Overfitting appears when excellent training results fail to transfer. Compare training and validation curves as data and complexity grow, after ruling out leakage and a shift in population.~Regularization discourages extreme solutions. Ridge adds a penalty proportional to squared weights. Lasso uses absolute weights and can set some exactly to zero. Scale features before comparing coefficient sizes. Use validation error without the training penalty to choose its strength.|Increase strength from 0 to 0.1. Which candidate now has the lower objective?|What suggests high variance?|Low training error and high validation error|High error on both sets|Identical predictions for every input|A flexible model may be capturing quirks of the training set. Check the split before changing the model.
+strength = 0
+for weight, loss in [(5,0.1),(1,0.3)]:
+    print(weight, loss + strength * weight**2)
+
+Clustering with k-means|K-means groups points without labels. Start with k centers, assign each point to its nearest center, then replace each center with its assigned mean. Repeat until assignments stabilize. This minimizes squared distances locally and can depend on initialization.~Scale features and compare multiple starts. Check for empty groups and inspect examples near boundaries. An attractive cluster may reflect measurement units or collection patterns rather than a real category.|Add 100 to the data. Explain why a single distant point can shift a center.|What determines the updated center?|The mean of assigned points|The newest example|The largest value|The mean minimizes the sum of squared distances within the current assignment.
+data = [1,2,4,8,9,11]
+centers = [1,4]
+for step in range(4):
+    groups = [[],[]]
+    for x in data:
+        i = min(range(2), key=lambda j: abs(x-centers[j]))
+        groups[i].append(x)
+    centers = [sum(g)/len(g) if g else centers[i] for i,g in enumerate(groups)]
+    print(centers)
+
+Dimensionality reduction|Principal component analysis (PCA) centers numeric features, then finds perpendicular directions of decreasing variance. Projecting onto fewer directions compresses the data. Singular value decomposition is a common way to compute those directions. Fit the projection on training data only.~For points on a diagonal, the first principal direction is proportional to [1, 1]. Its projection keeps the movement along the line. The perpendicular projection vanishes. High variance alone cannot guarantee usefulness for predicting a label.|Change the last point to (2, -2). Observe how much the old perpendicular direction now captures.|What does the first principal component maximize?|Projected variance|Classification accuracy|The number of original columns|PCA uses the geometry of the features and never needs target labels.
+from math import sqrt
+for x,y in [(-2,-2),(0,0),(2,2)]:
+    print("diagonal", (x+y)/sqrt(2), "across", (x-y)/sqrt(2))
+
+Cross-validation and selection|In k-fold validation, hold out a different part each time and train on the rest. Record the mean and spread of scores. Fit preprocessing separately inside each fold. A scikit-learn Pipeline can combine a scaler and estimator before cross_val_score runs them.~Treat model settings chosen outside training as hyperparameters. Search them on development data, then refit the chosen pipeline and evaluate once on an untouched test set. For ordered time series use rolling windows that never train on the future.|Append a large outlier. Inspect individual errors instead of only their average.|Why fit a scaler again inside each fold?|To prevent held-out rows influencing preprocessing|To increase the test set size|To make all folds identical|An overall mean already contains information from validation rows. Each fold should simulate a fresh training run.
+from statistics import mean
+values = [2,3,4,5,6]
+errors = []
+for i,y in enumerate(values):
+    train = values[:i] + values[i+1:]
+    errors.append(abs(mean(train)-y))
+print(errors, "MAE", mean(errors))

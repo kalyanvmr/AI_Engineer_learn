@@ -1,0 +1,516 @@
+@media (max-width: 1120px) {
+  .wrap {
+    width: 91%;
+  }
+  .header nav {
+    gap: 18px;
+  }
+  .header nav a {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .tools {
+    gap: 12px;
+  }
+  .toolbar {
+    gap: 12px;
+  }
+  .layouts {
+    padding-left: 10px;
+  }
+  .filters button {
+    padding: 7px 11px;
+  }
+  .chapter-grid {
+    gap: 17px;
+  }
+  .card-copy {
+    padding: 17px;
+  }
+  .list .picture {
+    min-height: 135px;
+  }
+  .hero-content {
+    min-height: 380px;
+  }
+  .hero {
+    background-position:
+      0 0,
+      0 0,
+      57% 23%;
+  }
+}
+@media (max-width: 940px) {
+  .header nav a {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .header nav {
+    gap: 14px;
+  }
+  .brand {
+    font-size: 27px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 36px;
+  }
+  .header > .wrap {
+    gap: 12px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .xp {
+    padding-left: 12px;
+  }
+  .avatar img {
+    width: 35px;
+    height: 35px;
+  }
+  .hero h1 {
+    font-size: 54px;
+  }
+  .hero {
+    background-position:
+      0 0,
+      0 0,
+      61% 27%;
+  }
+  .hero-content {
+    min-height: 345px;
+    padding: 32px 0 45px;
+  }
+  .chapter-grid:not(.list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .outline .pad {
+    padding: 16px;
+  }
+  .reading {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 25px;
+  }
+  .facts {
+    font-size: 14px;
+    gap: 10px;
+  }
+  .filters button {
+    font-size: 13px;
+  }
+  .chapter-panel .primary {
+    padding: 10px;
+  }
+}
+@media (max-width: 810px) {
+  .header nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(65px + env(safe-area-inset-bottom));
+    background: #0d142bf7;
+    backdrop-filter: blur(14px);
+    border-top: 1px solid #36405d;
+    justify-content: space-around;
+    gap: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .header nav a {
+    flex-direction: column;
+    justify-content: center;
+    width: 25%;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .header nav a svg {
+    width: 21px;
+    height: 21px;
+  }
+  .header nav a[aria-current]:after {
+    bottom: auto;
+    top: 0;
+    left: 30%;
+    right: 30%;
+    height: 2px;
+  }
+  .header > .wrap {
+    height: 65px;
+  }
+  .tools {
+    gap: 13px;
+  }
+  .hero h1 {
+    font-size: clamp(41px, 6.4vw, 53px);
+  }
+  .hero {
+    background-position:
+      0 0,
+      0 0,
+      64% 25%;
+  }
+  .hero-content {
+    min-height: 330px;
+  }
+  .actions {
+    gap: 14px;
+    margin-top: 21px;
+  }
+  .hero .primary {
+    min-height: 46px;
+    padding: 11px 19px;
+    font-size: 15px;
+    gap: 13px;
+  }
+  .facts {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .facts span {
+    gap: 6px;
+  }
+  .my-progress {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .ring {
+    width: 16px;
+  }
+  .shelf,
+  .interior {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    row-gap: 14px;
+    margin-bottom: 18px;
+  }
+  .layouts {
+    border: 0;
+    padding: 0;
+  }
+  .filters {
+    order: 3;
+    width: 100%;
+  }
+  .filters button {
+    padding: 7px 14px;
+  }
+  .notice,
+  .failure {
+    bottom: calc(77px + env(safe-area-inset-bottom));
+  }
+  .split {
+    display: block;
+  }
+  .outline {
+    display: none;
+  }
+  .split aside {
+    position: static;
+  }
+  .chapter-panel {
+    margin-bottom: 24px;
+  }
+  .chapter-panel .picture {
+    aspect-ratio: 3.3;
+  }
+  .interior {
+    padding-top: 22px;
+  }
+  .chapter-panel .bar {
+    margin-top: 10px;
+  }
+  .list .chapter-card > a {
+    grid-template-columns: 31% 1fr;
+  }
+  .list .card-copy {
+    padding-right: 55px;
+  }
+  .list .picture {
+    min-height: 120px;
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    background-image:
+      linear-gradient(0deg, var(--bg) 0%, #090e21ec 18%, transparent 60%),
+      linear-gradient(90deg, #050c25d9, #050c2566 50%, transparent 98%),
+      url("/starlight.webp");
+    background-position:
+      0 0,
+      0 0,
+      79% top;
+    background-size:
+      cover,
+      cover,
+      auto 78%;
+  }
+  .hero-content {
+    min-height: 363px;
+    padding: 110px 0 22px;
+    justify-content: flex-end;
+  }
+  .hero h1 {
+    font-size: clamp(39px, 11.35vw, 56px);
+    margin: 12px 0 19px;
+    text-shadow: 0 2px 15px #06091e;
+    line-height: 1.05;
+  }
+  .hero .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    gap: 7px;
+    text-shadow: 0 1px 4px #020414;
+  }
+  .eyebrow i {
+    width: 35px;
+  }
+  .hero .sound {
+    width: 34px;
+    height: 34px;
+    bottom: auto;
+    top: 14px;
+    right: 0;
+  }
+  .sound svg {
+    width: 17px;
+  }
+  .tools {
+    gap: 9px;
+  }
+  .xp {
+    padding-left: 12px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .xp svg {
+    width: 16px;
+  }
+  .tools .icon svg {
+    width: 20px;
+  }
+  .facts {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .facts span {
+    gap: 5px;
+  }
+  .facts svg {
+    width: 15px;
+    height: 15px;
+  }
+  .actions {
+    gap: 16px;
+  }
+  .hero .primary {
+    padding: 11px 17px;
+  }
+  .shelf {
+    padding-top: 15px;
+  }
+  .filters {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .filters button {
+    font-size: clamp(11px, 3.4vw, 14px);
+    padding: 7px 2.2vw;
+  }
+  .chapter-grid:not(.list) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .picture,
+  .chapter-panel .picture {
+    aspect-ratio: 2.35;
+  }
+  .card-copy {
+    padding: 17px 19px;
+  }
+  .card-copy h3 {
+    font-size: 24px;
+    margin: 7px 0 11px;
+  }
+  .list .picture {
+    overflow: hidden;
+  }
+  .list .art {
+    width: 260%;
+    height: 100%;
+    left: -80%;
+  }
+  .list .card-copy {
+    padding: 12px 36px 12px 13px;
+  }
+  .list .card-copy h3 {
+    font-size: 18px;
+  }
+  .list .mark {
+    top: 8px;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+  }
+  .list .card-foot {
+    font-size: 11px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .list .card-foot svg {
+    display: none;
+  }
+  .list .level {
+    font-size: 9px;
+  }
+  .list .ribbon {
+    width: 30px;
+    height: 40px;
+    font-size: 14px;
+    left: 10px;
+  }
+  .project-page {
+    padding-top: 13px;
+  }
+  .project-page .toolbar h2 {
+    font-size: 24px;
+  }
+  .lesson-row {
+    padding-right: 9px;
+    gap: 6px;
+  }
+  .lesson-row a {
+    padding: 14px 0 14px 11px;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .lesson-row a > svg {
+    display: none;
+  }
+  .number {
+    width: 33px;
+    font-size: 14px;
+  }
+  .lesson-row small {
+    font-size: 12px;
+  }
+  .paper > p,
+  .narrow > p {
+    font-size: 16px;
+  }
+  .paper h1 {
+    font-size: 31px;
+  }
+  .try {
+    padding: 15px;
+  }
+  .answer {
+    padding: 12px;
+    font-size: 15px;
+    gap: 10px;
+  }
+  .labhead {
+    padding: 9px;
+    gap: 3px;
+  }
+  .code .cm-editor {
+    font-size: 14px;
+  }
+  .code .cm-line {
+    padding: 0 7px;
+  }
+  .code .cm-gutters {
+    padding-left: 0;
+  }
+  .output {
+    padding: 12px;
+  }
+  .tabs {
+    justify-content: space-between;
+  }
+  .tabs button {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .spread :is(.primary, .secondary) {
+    font-size: 14px;
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .notes,
+  .lab,
+  .try {
+    margin-top: 16px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .back {
+    margin-bottom: 17px;
+  }
+}
+@media (max-width: 365px) {
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  .avatar img {
+    width: 31px;
+    height: 31px;
+  }
+  .header nav a {
+    font-size: 11px;
+  }
+  .facts {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .hero .primary {
+    font-size: 14px;
+    padding: 10px 15px;
+    gap: 8px;
+  }
+  .tabs button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .my-progress {
+    font-size: 12px;
+  }
+  .toolbar h2 {
+    font-size: 23px;
+  }
+  .labhead > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .comet,
+  .confetti {
+    display: none;
+  }
+}
+.quiet *,
+.quiet *::before,
+.quiet *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.quiet .comet,
+.quiet .confetti {
+  display: none;
+}

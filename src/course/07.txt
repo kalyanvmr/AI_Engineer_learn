@@ -1,0 +1,48 @@
+Images as data|A grayscale image is a grid of brightness values. RGB adds red, green and blue channels. A common eight-bit channel ranges from 0 to 255. Dividing by 255 puts values between zero and one, but pretrained models may expect additional normalization.~Preserve the training channel order, resize policy and aspect ratio. A stretched circle changes shape. Letterboxing adds padding and requires mapping predicted coordinates back to the original image.|Try a fully red pixel and then equal channel values. Compare their average intensity.|Why can an RGB image fail in a model expecting BGR?|Red and blue inputs are swapped|It has fewer pixels|It becomes text|Shape checks alone cannot catch swapped channel meanings.
+pixel = [240,120,60]
+scaled = [v/255 for v in pixel]
+print(scaled)
+print("channel mean", sum(scaled)/3)
+
+Convolution and pooling|A convolutional network slides a small matrix of learned weights across an image. At each position it multiplies corresponding values and sums them. Weight sharing lets the same pattern be recognized in different places. A stride determines how far the filter advances.~The one-dimensional filter below detects changes in brightness. Max pooling retains the strongest response over a region while losing exact position. Padding extends boundaries so the filter can examine edge pixels.|Reverse the filter signs. Which transition now gives a positive response?|Why share filter weights?|To detect the same local feature across locations|To ensure every pixel is identical|To increase image resolution|The same detector is reused at each location, reducing parameter count.
+signal = [1,1,1,8,8,2]
+edges = [b-a for a,b in zip(signal,signal[1:])]
+print(edges)
+print("strongest", max(edges))
+
+Transfer learning|A pretrained network has already learned visual features from a large dataset. Replace its final classifier to match your labels. First freeze the backbone and train the head, then consider unfreezing upper layers at a smaller learning rate if validation improves.~Use the transform supplied with the pretrained weights. Split by object or person before augmenting. A near-duplicate image in validation can give an inflated result. The lab calculates the size of the new linear head including one bias per class.|Compare a head for 3 categories with one for 100. How many values are trainable in each?|Which component maps learned features to your new labels?|The new classification head|The file extension|The frozen image loader|The head produces one score per category. The backbone supplies the features.
+features, classes = 512, 3
+head = (features + 1)*classes
+print("Trainable values", head)
+print("float32 bytes", 4*head)
+
+Augmentation without leakage|Augmentation creates varied training inputs while preserving label meaning. Random crops and brightness shifts may simulate a new camera. A vertical flip of a road sign or a horizontal flip of text can change meaning. Select operations using domain knowledge.~For detection or segmentation, transform the labels with the pixels. Evaluate on unchanged held-out images with deterministic preprocessing. In an image indexed from zero the last column is width minus one.|Flip a point at column zero and another at the last column. Check that two flips recover both.|Which is a likely mistake when mirroring a training image?|Leaving its bounding boxes unchanged|Updating all coordinates|Testing the transformation twice|Targets must still identify the same physical objects after the transform.
+width, x = 10, 2
+def flip(x):
+    return width-1-x
+print(x, flip(x), flip(flip(x)))
+assert flip(flip(x)) == x
+
+Detection and segmentation|Classification names an image. Detection localizes objects with boxes. Semantic segmentation assigns a class per pixel, while instance segmentation separates individual objects of the same class. Choose the cheapest annotation that solves the actual problem.~Intersection over union divides overlapping area by total covered area. Matching a predicted box usually requires both a class match and sufficient overlap. Precision and recall then account for extra and missed detections. The lab uses tiny pixel masks.|Move one predicted pixel outside the actual mask. Calculate the new union size.|Which task separates two touching apples pixel by pixel?|Instance segmentation|Whole-image classification|An image-level score|Semantic masks may merge both apples. Instance masks retain separate identities.
+truth = {1,2,3,4}
+pred = {2,3,4,5}
+shared = truth.intersection(pred)
+covered = truth.union(pred)
+print("IoU", len(shared)/len(covered))
+
+Audio samples and spectra|A microphone measures changing pressure at regular intervals. A 16 kHz recording contains 16,000 samples per second. Frequencies above half the sampling rate can appear as misleading lower frequencies. Filter before downsampling.~A short-time Fourier transform separates a short window into frequencies. Repeating it gives a spectrogram, with time across and frequency up. Mel bands group frequencies to approximate aspects of human hearing. Longer windows trade time precision for frequency detail.|Calculate samples for a 25 ms window at 48 kHz. Compare with 16 kHz.|What does the sampling rate count?|Measurements per second|Words per sentence|Total file length|Multiplying seconds by samples per second gives the number of samples.
+rate, ms = 16000, 25
+print("window samples", rate*ms//1000)
+print("Nyquist frequency", rate/2)
+
+Speech recognition metrics|Automatic speech recognition maps audio to words or smaller tokens. A decoder turns predictions into a transcript. Word error rate divides substitutions, insertions and deletions by the number of reference words after optimal alignment.~Agree on punctuation and capitalization rules before scoring. A model with few errors overall can consistently miss names. Split by speaker, accent and noise conditions with consent and enough observations to interpret differences.|Increase insertions to 12. Explain why word error rate can exceed 100%.|An extra word in the prediction counts as what?|Insertion|Deletion|A true negative|Extra words increase the numerator without increasing reference length.
+reference = "send the parcel this evening"
+subs, inserts, deletes = 1, 1, 0
+print((subs+inserts+deletes)/len(reference.split()))
+
+Multimodal representations|Multimodal systems combine information such as an image and a caption. A dual encoder learns one vector per input type in a shared space. Contrastive training raises similarity for matched pairs relative to alternatives. At search time image vectors can be computed in advance.~The lab uses invented unit vectors to rank captions by dot product. A strong similarity is evidence of alignment, not proof that a caption gets counts, signs or fine details correct. Test challenging pairs differing in one important detail.|Add a caption that has an identical vector. What happens when the representation loses a distinction?|Why precompute gallery embeddings?|To avoid encoding the entire gallery on each search|To prove captions are correct|To change the query language|With fixed encoders, cached gallery vectors can be compared directly to a new query vector.
+image = [0.8, 0.6]
+captions = {"lake":[1,0], "city":[0,1], "shore":[0.8,0.6]}
+def score(name):
+    return sum(a*b for a,b in zip(image,captions[name]))
+print(sorted(captions, key=score, reverse=True))

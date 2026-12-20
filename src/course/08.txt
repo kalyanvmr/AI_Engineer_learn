@@ -1,0 +1,48 @@
+Text cleaning and tokenization|A tokenizer breaks text into units. Word splitting is simple but struggles with punctuation, uncommon words and languages without spaces. Byte-pair encoding learns repeated adjacent units to create a vocabulary of subwords. The same phrase can cost different token counts across models.~Preserve case, whitespace and Unicode when they affect the task. Count tokens with the model’s own tokenizer before deployment. This exercise contrasts words with UTF-8 bytes. Neither is a reliable billing count.|Compare the same greeting in English and Telugu. What changes about byte length?|Why use subword tokens?|To reuse pieces across rare and familiar words|To guarantee one token per word|To erase all punctuation|Subwords allow a manageable vocabulary to represent many combinations.
+for text in ["hello world", "నమస్కారం", "file_name.py"]:
+    print(text, len(text.split()), "words", len(text.encode()), "bytes")
+
+Bag of words and TF-IDF|Bag of words represents a document by token counts. Term frequency measures occurrence within one document. Inverse document frequency downweights words shared across a collection. A simple IDF is log(number of documents divided by documents containing the token).~This is a useful search baseline for rare names and product codes. Word order is lost, so “dog bites man” and “man bites dog” look identical. Bigrams add neighboring pairs to recover some order.|Add “blue” to every document. What happens to its IDF?|Which word gets zero IDF in the starting example?|book|blue|gold|A term in all documents has log(1) = 0 under this definition. Libraries may use smoothing.
+from math import log
+docs = ["blue book", "red book", "gold book"]
+for word in docs[0].split():
+    df = sum(word in doc.split() for doc in docs)
+    print(word, log(len(docs)/df))
+
+Embeddings and context|An embedding table maps a token ID to a learned vector. Close positions may encode related usage. A static lookup gives “bank” the same initial vector in a river story and a finance story. Contextual layers update its representation using surrounding tokens.~A sentence embedding pools token information into one vector, sometimes with a designated pooling token. Use the pooling method expected by the model. Here mean pooling illustrates how context changes a toy sentence representation.|Compare a one-word input with the two examples. What gets lost when averaging?|What does mean pooling ignore by itself?|Word order|All vector values|The number of dimensions|Reordering static vectors leaves their sum unchanged. Contextual representations can already encode order.
+table = {"bank":[1,1], "river":[2,0], "cash":[0,2]}
+for words in ["river bank", "cash bank"]:
+    vectors = [table[w] for w in words.split()]
+    print([sum(col)/len(vectors) for col in zip(*vectors)])
+
+Sequence models and position|A recurrent network updates a hidden state one token at a time. Long chains can weaken gradients. LSTM gates control how much information to write, retain and expose. Transformers can compare many positions in parallel during training.~Self-attention needs information about order. Position embeddings add a position-dependent signal. Rotary position encoding rotates query and key pairs so their dot products depend on relative positions. This weighted sum demonstrates why order information matters.|Set every weight to 1. Can the representation still distinguish these sequences?|What makes a simple recurrent state order-sensitive?|It uses the previous state at each step|It always sorts tokens|It removes position information|Each update depends on the path taken through preceding tokens.
+for sequence in [[1,2,3],[3,2,1]]:
+    state = 0
+    for token in sequence:
+        state = 0.5*state + token
+    print(sum(sequence), state)
+
+Attention from first principles|Each attention head projects tokens into queries, keys and values. A query asks what is relevant. A dot product with each key gives a score. Divide by the square root of key width, then apply softmax. The weighted sum of values is the output.~The lab uses one query and two keys. Changing a value changes the information carried. Changing a key changes the weight used to mix it. Multiple heads can learn different relationships. Attention weights alone do not fully explain a prediction.|Swap only the keys. Then swap keys and values together. Compare the result.|What must softmax weights sum to for a valid query?|One|The vocabulary size|Zero|Exponentials are divided by their total, producing a normalized weighted mixture.
+from math import exp, sqrt
+q = [2,0]
+keys, values = [[1,0],[0,1]], [10,30]
+scores = [sum(a*b for a,b in zip(q,k))/sqrt(len(q)) for k in keys]
+weights = [exp(x)/sum(map(exp,scores)) for x in scores]
+print(weights, sum(a*b for a,b in zip(weights,values)))
+
+Inside a transformer|A transformer block mixes information across tokens with attention and transforms each position with a feed-forward network. Residual connections add the input back, helping gradients travel through depth. Normalization keeps intermediate scales manageable.~Encoders can see both directions. A causal decoder masks future positions so each prediction can depend only on the prefix. Encoder-decoder models add cross-attention to another sequence. For ordinary full attention, doubling sequence length roughly quadruples the number of score pairs.|Increase length to eight and count visible positions. Why is the first row shortest?|Why apply a causal mask during next-token training?|To prevent looking at future answers|To alphabetize vocabulary|To hide the past|Parallel training exposes the full sequence in memory. Masking enforces the same information boundary used in generation.
+length = 4
+for row in range(length):
+    print(["see" if col <= row else "-" for col in range(length)])
+
+Pretraining, instruction tuning & alignment|Causal pretraining predicts the next token over a large corpus. The text supplies its own labels, a form of self-supervision. The tokens used as targets are shifted by one position. Minimize average negative log probability. Exponentiating that loss gives perplexity.~Supervised fine-tuning uses demonstration responses. Preference training compares preferred and rejected outputs. RLHF can optimize a learned reward, while direct preference optimization learns from pairs relative to a reference model. Evaluate helpfulness, factuality and refusal behavior independently.|Add another word and inspect the extra target. Which position cannot predict anything from this sample alone?|Where do causal pretraining targets come from?|The next tokens of the training text|Only human preference rankings|The production test set|The shifted text provides an answer for each prefix. Instructions and preferences are additional training signals.
+tokens = "the stars shine tonight".split()
+for i in range(1,len(tokens)):
+    print(tokens[:i], "predict", tokens[i])
+
+Decoding and context limits|Greedy decoding chooses the highest-scoring token. Sampling draws from a distribution. Temperature divides logits before softmax. A lower positive value concentrates probability on the largest scores. Top-p sampling retains a high-probability subset then normalizes again.~Inputs, retrieved text, tool results and generated tokens share a context budget in many models. Reserve output space before filling the prompt. During decoding, cached keys and values reduce repeated work but consume memory for every active sequence.|Compare temperatures 0.2 and 2. Which setting gives the lowest-scoring token more chance?|Does a low temperature guarantee correct facts?|No, a likely token can still be wrong|Yes, it verifies sources|Yes, it retrains the model|Decoding changes selection among existing scores. It adds no external evidence.
+from math import exp
+scores = [3,2,0]
+for temp in [0.2,1,2]:
+    vals = [exp((s-max(scores))/temp) for s in scores]
+    print(temp, [round(v/sum(vals),4) for v in vals])
