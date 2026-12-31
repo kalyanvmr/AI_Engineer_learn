@@ -332,11 +332,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="dialog-inner">
     <button class="close" type="button" aria-label="Close letter" autofocus>×</button>
     <p class="eyebrow">A letter for you</p>
-    <h2 id="letter-title">My love,</h2>
-    <p>When I think about this year, the things I want to keep are the little ones. The times I saw something funny and reached for my phone to tell you. The conversations I wished could go on a little longer. The ordinary days that felt better because you were in them.</p>
-    <p>Next year, I want more of that. More long walks, more laughing when we’re supposed to be serious, and more chances to show up for you when the day has been hard.</p>
-    <p>Whatever 2027 brings, I’m so glad I get to begin it loving you.</p>
-    <p class="signature" id="signature">All my love ♡</p>
+    <h2 id="letter-title">To my Bujjii,</h2>
+    <p>Thank you for making my 2026 so beautiful just by being in it. In 2027, I wish you everything you’ve worked so hard for: watching your own home come to life, reaching new heights in your career, and having me right beside you through it all.</p>
+    <p>Here’s to us—growing stronger this year and every year after, all the way to forever.</p>
+    <p>I love you.</p>
+    <p class="signature">Always yours,<br>Kalyan</p>
   </div>
 </dialog>
 
@@ -378,12 +378,7 @@ const find = (selector) => document.querySelector(selector);
 
 const names = new URLSearchParams(location.search);
 const recipient = names.get("to")?.trim().slice(0, 45);
-const sender = names.get("from")?.trim().slice(0, 45);
-if (recipient) {
-  find("#dedication").textContent = "For " + recipient;
-  find("#letter-title").textContent = "My dear " + recipient + ",";
-}
-if (sender) find("#signature").textContent = "All my love, " + sender + " ♡";
+if (recipient) find("#dedication").textContent = "For " + recipient;
 
 const count = Object.fromEntries([...document.querySelectorAll("[data-count]")].map((node) => [node.dataset.count, node]));
 let interval;
