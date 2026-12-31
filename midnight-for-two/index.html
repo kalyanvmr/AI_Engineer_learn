@@ -46,8 +46,8 @@ h1 em{display:block;color:#a0395d;font-weight:400;margin-top:8px}
 .clock dd{font:500 30px/1.17 var(--serif);font-variant-numeric:tabular-nums;margin:0}
 .primary{min-height:49px;padding:10px 19px;display:inline-flex;align-items:center;justify-content:center;gap:11px;border-radius:99px;border:1px solid #832345;background:#922d50;color:#fff8f4;font-size:14px;font-weight:750;box-shadow:0 7px 16px #89244728;transition:background .2s,transform .2s,box-shadow .2s}
 .primary:hover:not(:disabled){background:#a83b60;transform:translateY(-3px);box-shadow:0 10px 22px #89244740}
-.primary:disabled{cursor:default;border-color:#dfb6bf;background:#f4dfe2;color:#754454;box-shadow:none}
-.primary:disabled .arrow{display:none}
+.tap-feedback{max-width:340px;margin:9px 0 0;color:var(--soft);font-size:13px}
+#letter-taps{padding-top:10px;border-top:1px solid var(--line);font-size:12px;animation:letter-line .5s 1.7s both}
 .primary span,.arrow{font-size:18px;line-height:1}
 .sections{padding:27px 0 20px}
 .chapter-label{margin:0 0 10px;color:#963559}
@@ -343,7 +343,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </dl>
       </div>
       <p class="countdown-label" id="new-year" role="status" hidden>Happy New Year, Bujjii!</p>
-      <button class="primary" type="button" data-open="letter" disabled><span aria-hidden="true">♡</span><strong id="letter-button-label">Letter opens at midnight</strong><span class="arrow" aria-hidden="true"></span></button>
+      <button class="primary" type="button" data-open="letter" aria-describedby="tap-feedback"><span aria-hidden="true">♡</span>Open my letter<span class="arrow" aria-hidden="true"></span></button>
+      <p class="tap-feedback" id="tap-feedback" role="status">The letter opens at midnight.</p>
     </div>
     <div class="hero-art" aria-hidden="true"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i></div>
   </section>
@@ -372,6 +373,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <p>I love you.</p>
       <p class="signature">Always yours,<br>Kalyan</p>
     </div>
+    <p id="letter-taps" hidden></p>
   </div>
 </dialog>
 
@@ -415,6 +417,21 @@ const names = new URLSearchParams(location.search);
 const recipient = names.get("to")?.trim().slice(0, 45);
 if (recipient) find("#dedication").textContent = "For " + recipient;
 
+const tapKey = "midnight-for-two-letter-taps-" + year;
+let taps = 0;
+try { taps = Number(localStorage.getItem(tapKey)) || 0; } catch {}
+
+function showTapCount() {
+  const countLabel = taps + (taps === 1 ? " tap" : " taps") + " before midnight.";
+  const locked = Date.now() < midnight;
+  const feedback = find("#tap-feedback");
+  feedback.hidden = !locked && !taps;
+  feedback.textContent = [locked ? "The letter opens at midnight." : "", taps ? countLabel : ""].filter(Boolean).join(" ");
+  const letterTaps = find("#letter-taps");
+  letterTaps.hidden = !taps;
+  if (taps) letterTaps.textContent = countLabel;
+}
+
 const count = Object.fromEntries([...document.querySelectorAll("[data-count]")].map((node) => [node.dataset.count, node]));
 let interval;
 let previousSeconds;
@@ -423,8 +440,7 @@ function updateClock() {
   if (remaining <= 0) {
     find("#countdown").hidden = true;
     find("#new-year").hidden = false;
-    find('[data-open="letter"]').disabled = false;
-    find("#letter-button-label").textContent = "Open my letter";
+    showTapCount();
     if (previousSeconds > 0) sparkle();
     clearInterval(interval);
     return;
@@ -437,10 +453,25 @@ function updateClock() {
 }
 if (Date.now() < midnight) interval = setInterval(updateClock, 250);
 updateClock();
+showTapCount();
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== tapKey) return;
+  taps = Number(event.newValue) || 0;
+  showTapCount();
+});
 
 document.querySelectorAll("[data-open]").forEach((button) => {
   button.addEventListener("click", () => {
-    if (button.dataset.open === "letter" && Date.now() < midnight) return;
+    if (button.dataset.open === "letter" && Date.now() < midnight) {
+      taps += 1;
+      try { localStorage.setItem(tapKey, String(taps)); } catch {}
+      showTapCount();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && button.animate) {
+        button.animate([{ transform: "none" }, { transform: "rotate(-3deg)" }, { transform: "rotate(3deg)" }, { transform: "none" }], 250);
+      }
+      return;
+    }
     document.getElementById(button.dataset.open).showModal();
   });
 });
